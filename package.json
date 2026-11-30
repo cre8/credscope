@@ -61,8 +61,8 @@
     "reflect-metadata": "^0.2.2",
     "tsdown": "0.23.7",
     "typescript": "~7.0.2",
-    "vite": "8.3.8",
-    "vitest": "^5.1.1",
+    "vite": "8.4.0",
+    "vitest": "^5.1.2",
     "wrangler": "^4.166.0"
   },
   "packageManager": "pnpm@10.28.0",
