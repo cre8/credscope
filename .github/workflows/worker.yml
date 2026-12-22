@@ -18,6 +18,9 @@ concurrency:
 jobs:
   deploy:
     runs-on: ubuntu-latest
+    environment:
+      name: fetch-proxy
+      url: https://credscope-fetch.eudi-wallet.dev
     defaults:
       run:
         working-directory: credscope
