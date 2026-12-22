@@ -8,7 +8,6 @@ import {
 import { decodeJwt, prefixIssuePaths } from '@owf/identity-common'
 import { errorMessage, isRecord, JWS, typOf } from './input'
 import { type Inspection, InspectionError } from './inspection'
-import { registeredSubject } from './registration-certificate'
 
 interface Request {
   /** How the request was given */
@@ -153,7 +152,11 @@ export function checkRequest(requestInput: string, registrationInput = ''): Insp
   const normalized = normalizeRegistrationCertificatePayload(payload)
   const registered = isRecord(normalized) ? normalized : {}
   if (subject) checks.push('Subject of the registration certificate against the access certificate')
-  const certificate = validateRegistrationCertificate(header, payload, subject ?? registeredSubject(payload) ?? '')
+  const certificate = validateRegistrationCertificate(
+    header,
+    payload,
+    subject ? { accessCertificateSub: subject } : { skipAccessCertificateBinding: true }
+  )
 
   const credentials = Array.isArray(registered.credentials) ? (registered.credentials as RegisteredCredential[]) : []
   if (credentials.length === 0) notes.push('The registration certificate lists no credentials to request')

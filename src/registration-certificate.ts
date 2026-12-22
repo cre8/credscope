@@ -3,12 +3,9 @@ import {
   parseAccessCertificate,
   validateAccessCertificate,
 } from '@owf/eudi-access-certificate'
-import {
-  normalizeRegistrationCertificatePayload,
-  validateRegistrationCertificate,
-} from '@owf/eudi-registration-certificate'
+import { validateRegistrationCertificate } from '@owf/eudi-registration-certificate'
 import { decodeJwt, prefixIssuePaths, type ValidationIssue } from '@owf/identity-common'
-import { type DocumentInput, errorMessage, isRecord, JWS, toText, typOf } from './input'
+import { type DocumentInput, errorMessage, JWS, toText, typOf } from './input'
 import { type Inspection, InspectionError } from './inspection'
 import { checkJades, jadesFact } from './jades'
 import { jwsSignatureCheck } from './signature'
@@ -20,14 +17,6 @@ export interface RegistrationCertificateOptions {
   accessCertificate?: string
   /** The key or certificates of the signer */
   key?: string
-}
-
-/** The subject the registration certificate is for: the one of the intermediary, if there is one */
-export function registeredSubject(payload: unknown): string | undefined {
-  const normalized = normalizeRegistrationCertificatePayload(payload)
-  if (!isRecord(normalized)) return undefined
-  const sub = isRecord(normalized.intermediary) ? normalized.intermediary.sub : normalized.sub
-  return typeof sub === 'string' ? sub : undefined
 }
 
 /**
@@ -59,8 +48,8 @@ export function inspectRegistrationCertificate(
   const value: Record<string, unknown> = { header, payload }
   const facts: [string, string][] = []
 
-  // Without the access certificate, compare the subject with itself, which leaves out that check
-  let subject = registeredSubject(payload) ?? ''
+  // The subject of the access certificate, which the registration certificate has to be for
+  let subject: string | undefined
   const issues: ValidationIssue[] = []
   if (options.accessCertificate?.trim()) {
     let accessCertificate: ReturnType<typeof parseAccessCertificate>
@@ -84,7 +73,11 @@ export function inspectRegistrationCertificate(
     notes.push('The subject is not compared with the access certificate of the relying party: give it to do so')
   }
   // GEN-5.2.1-04 requires a JAdES baseline B signature
-  const certificate = validateRegistrationCertificate(header, payload, subject).issues
+  const certificate = validateRegistrationCertificate(
+    header,
+    payload,
+    subject ? { accessCertificateSub: subject } : { skipAccessCertificateBinding: true }
+  ).issues
   const jades = checkJades(header, { requirement: 'GEN-5.2.1-04' })
   const reported = new Set(certificate.map(issueKey))
   issues.unshift(...certificate, ...jades.issues.filter((issue) => !reported.has(issueKey(issue))))
