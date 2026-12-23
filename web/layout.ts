@@ -14,20 +14,25 @@ const LOGO = `data:image/svg+xml,${encodeURIComponent(readFileSync(new URL('../a
 
 const logo = (size: number) => `<img class="logo" src="${LOGO}" alt="" width="${size}" height="${size}" />`
 
-const PRIVACY = `<div class="privacy" role="note">
-  <svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20">
-    <rect x="4" y="10" width="16" height="11" rx="2" />
-    <path d="M8 10V7a4 4 0 0 1 8 0v3" />
-  </svg>
+const PRIVACY = `<details class="privacy">
+  <summary>
+    <svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20">
+      <rect x="4" y="10" width="16" height="11" rx="2" />
+      <path d="M8 10V7a4 4 0 0 1 8 0v3" />
+    </svg>
+    <span>
+      <strong>Everything stays in your browser.</strong> Nothing you paste, drop or check is sent to a server.
+      <span class="privacy-more">When the page makes a request</span>
+    </span>
+  </summary>
   <p>
-    <strong>Everything stays in your browser.</strong> All parsing and checks run on this page, and nothing you paste,
-    drop or check is sent to a server. The page only makes a request when you fetch a URL, check a signer against the
-    EU List of Trusted Lists, or check the documents an attestation schema references, and your browser sends it
-    straight to that URL. Where that server does not allow it, the
-    Credscope proxy fetches the URL instead, so it sees the URL, but nothing else you enter. A link to a result holds
-    the input after the #, which browsers do not send to a server.
+    All parsing and checks run on this page. The page only makes a request when you fetch a URL, check a signer
+    against the EU List of Trusted Lists, or check the documents an attestation schema references, and your browser
+    sends it straight to that URL. Where that server does not allow it, the Credscope proxy fetches the URL instead, so
+    it sees the URL, but nothing else you enter. A link to a result holds the input after the #, which browsers do not
+    send to a server.
   </p>
-</div>`
+</details>`
 
 function parts(page: Page | undefined, root: string): Record<string, string> {
   const title = page ? `${page.title} · Credscope` : HOME.title
