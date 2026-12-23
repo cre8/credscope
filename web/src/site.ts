@@ -19,7 +19,8 @@ export const HOME = {
   name: 'Any document',
   title: 'Credscope',
   description: 'Parse a document and check each element against its specification.',
-  placeholder: 'Paste XML, JSON, a JWT or SD-JWT, CBOR as hex or base64url, or a PEM certificate, or drop a file here',
+  placeholder:
+    'Paste XML, JSON, a JWT or SD-JWT, CBOR as hex or base64url, or a certificate as PEM or x5c, or drop a file here',
 }
 
 export const PAGES: Page[] = [
@@ -58,6 +59,15 @@ export const PAGES: Page[] = [
     description:
       'Parse an X.509 certificate, check it against the access certificate profile of ETSI TS 119 411-8, and verify it with the certificate of its CA.',
     placeholder: 'Paste a certificate as PEM, base64 or hex, or drop a DER file here',
+  },
+  {
+    id: 'x509',
+    name: 'X.509 certificate',
+    title: 'X.509 certificate viewer',
+    spec: 'RFC 5280, PEM, x5c, base64 or DER',
+    description:
+      'Show what an X.509 certificate holds, e.g. a signing certificate: its subject and issuer, validity, key, usage and extensions. Check its validity period, and verify its signature with the certificate of its CA.',
+    placeholder: 'Paste a certificate or a chain as PEM, the x5c of a header, base64 or hex, or drop a DER file here',
   },
   {
     id: 'status-list',

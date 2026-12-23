@@ -33,6 +33,11 @@ export const featured: FeaturedExample[] = [
     title: 'mDL',
   },
   {
+    page: 'x509',
+    id: 'chain',
+    title: 'A chain',
+  },
+  {
     page: 'attestation-schema',
     id: 'pid',
     title: 'PID',

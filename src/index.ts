@@ -2,7 +2,7 @@
  * Credscope
  *
  * Parse digital identity documents and check each element against its specification: trusted lists,
- * Lists of Trusted Entities, registration and access certificates, Token Status Lists,
+ * Lists of Trusted Entities, registration and access certificates, X.509 certificates, Token Status Lists,
  * SD-JWTs and mdocs, the SchemaMeta of attestations, and OpenID4VP requests for over-asking.
  * Each issue has a path into the parsed document. Signatures are verified with a Web Crypto
  * implementation the caller passes.
@@ -34,3 +34,4 @@ export { type GivenKeys, parseKeys, type VerificationKey, verifyJwsSignature } f
 export { inspectStatusList, type StatusListOptions } from './status-list'
 export { verdict } from './text'
 export { EU_LOTL_URL, inspectTrustedList, isLotl, type TrustedListOptions } from './trusted-list'
+export { inspectX509, X509_CODES, type X509Options } from './x509'
