@@ -23,7 +23,10 @@ function styler(color: boolean) {
 const plural = (count: number, word: string) => `${count} ${word}${count === 1 ? '' : 's'}`
 
 /** The verdict of a report, e.g. "2 errors, 1 warning" */
-export function verdict(report: InspectionReport): string {
+export function verdict(report: {
+  issues: Pick<InspectionReport['issues'][number], 'severity'>[]
+  signatures: Pick<InspectionReport['signatures'][number], 'status'>[]
+}): string {
   const errors = report.issues.filter((issue) => issue.severity === 'error').length
   const warnings = report.issues.length - errors
   const invalid = report.signatures.filter((signature) => signature.status === 'invalid').length

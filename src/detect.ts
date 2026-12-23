@@ -1,14 +1,19 @@
 import { decodeJwt } from '@owf/identity-common'
 import { ATTESTATION_SCHEMA_TYP } from './attestation-schema'
+import { certificatesDer, hasAccessCertificatePolicy } from './certificate-input'
 import { type DocumentInput, decodeBinaryText, errorMessage, isCborMap, isSdJwt, JWS, toText, typOf } from './input'
 import { type DocumentKind, InspectionError } from './inspection'
 
 /** A kind of document, as opposed to the over-asking check of a request */
 export type DocumentFormat = Exclude<DocumentKind, 'over-asking'>
 
+/** A certificate with a policy of ETSI TS 119 411-8 is an access certificate */
+const detectCertificate = (der: Uint8Array): DocumentFormat =>
+  hasAccessCertificatePolicy(der) ? 'access-certificate' : 'x509'
+
 function detectBytes(bytes: Uint8Array): DocumentFormat | undefined {
   // DER starts with a SEQUENCE and an mdoc with a CBOR map, which no supported text format does
-  if (bytes[0] === 0x30) return 'access-certificate'
+  if (bytes[0] === 0x30) return detectCertificate(bytes)
   if (isCborMap(bytes)) return 'mdoc'
   return undefined
 }
@@ -45,7 +50,11 @@ export function detect(input: DocumentInput): DocumentFormat {
   const text = toText(input)
   if (!text) throw new InspectionError('There is nothing to inspect')
   if (text.startsWith('<')) return 'trusted-list'
-  if (text.includes('-----BEGIN CERTIFICATE-----')) return 'access-certificate'
+  // Several certificates are a chain, which the access certificate profile is not checked for
+  if (text.includes('-----BEGIN CERTIFICATE-----') || text.startsWith('[')) {
+    const certificates = certificatesDer(text)
+    return certificates.length === 1 ? detectCertificate(certificates[0]) : 'x509'
+  }
   // Only the SchemaMeta of an attestation has schemaURIs
   if (text.startsWith('{')) return /"schemaURIs"\s*:/.test(text) ? 'attestation-schema' : 'lote'
   if (isSdJwt(text)) return 'sd-jwt'
@@ -59,6 +68,6 @@ export function detect(input: DocumentInput): DocumentFormat {
     throw new InspectionError('The decoded bytes are neither a DER certificate nor the CBOR of an mdoc')
   }
   throw new InspectionError(
-    'Unrecognised input. Expected a trusted list (XML), a LoTE or attestation schema (JSON or JWS), a registration certificate or status list (JWT), an SD-JWT, an mdoc (CBOR as hex or base64url) or a certificate (PEM, base64 or DER).'
+    'Unrecognised input. Expected a trusted list (XML), a LoTE or attestation schema (JSON or JWS), a registration certificate or status list (JWT), an SD-JWT, an mdoc (CBOR as hex or base64url) or a certificate (PEM, x5c, base64 or DER).'
   )
 }

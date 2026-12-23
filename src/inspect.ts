@@ -9,6 +9,7 @@ import { inspectRegistrationCertificate, type RegistrationCertificateOptions } f
 import { inspectSdJwt, type SdJwtOptions } from './sd-jwt'
 import { inspectStatusList, type StatusListOptions } from './status-list'
 import { inspectTrustedList, type TrustedListOptions } from './trusted-list'
+import { inspectX509, type X509Options } from './x509'
 
 /** The options of every format; each format reads the ones it has */
 export interface InspectOptions
@@ -16,6 +17,7 @@ export interface InspectOptions
     LoTEOptions,
     RegistrationCertificateOptions,
     AccessCertificateOptions,
+    X509Options,
     StatusListOptions,
     SdJwtOptions,
     AttestationSchemaOptions {}
@@ -26,6 +28,7 @@ export const INSPECTORS: Record<DocumentFormat, (input: DocumentInput, options?:
   lote: inspectLoTE,
   'registration-certificate': inspectRegistrationCertificate,
   'access-certificate': inspectAccessCertificate,
+  x509: inspectX509,
   'status-list': inspectStatusList,
   'sd-jwt': inspectSdJwt,
   mdoc: (input) => inspectMdoc(input),

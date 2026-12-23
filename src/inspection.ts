@@ -5,6 +5,7 @@ export type DocumentKind =
   | 'lote'
   | 'registration-certificate'
   | 'access-certificate'
+  | 'x509'
   | 'status-list'
   | 'sd-jwt'
   | 'mdoc'

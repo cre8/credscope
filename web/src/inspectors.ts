@@ -12,6 +12,7 @@ import {
   inspectSdJwt,
   inspectStatusList,
   inspectTrustedList,
+  inspectX509,
 } from '#inspector'
 import { fetchBytes } from './fetch'
 
@@ -47,6 +48,8 @@ export const inspectRegistrationCertificatePage = ({ document, fields }: PageInp
 export const inspectAccessCertificatePage = ({ document, fields }: PageInput) =>
   inspectAccessCertificate(document, { issuer: fields.issuer })
 
+export const inspectX509Page = ({ document, fields }: PageInput) => inspectX509(document, { issuer: fields.issuer })
+
 export const inspectStatusListPage = ({ document, fields }: PageInput) =>
   inspectStatusList(document, { uri: fields.uri, key: fields.key })
 
@@ -69,6 +72,7 @@ export const PAGE_INSPECTORS: Record<DocumentKind, (input: PageInput) => Inspect
   lote: inspectLoTEPage,
   'registration-certificate': inspectRegistrationCertificatePage,
   'access-certificate': inspectAccessCertificatePage,
+  x509: inspectX509Page,
   'status-list': inspectStatusListPage,
   'sd-jwt': inspectSdJwtPage,
   mdoc: inspectMdocPage,

@@ -30,8 +30,12 @@ export async function signJwt(header: Record<string, unknown>, payload: unknown,
   return `${input}.${base64url.encode(new Uint8Array(signature))}`
 }
 
-/** A certificate for the key, issued by the CA of the access certificate fixtures and valid now */
-export async function issueCertificate(publicJwk: JsonWebKey, commonName = 'Example Issuer') {
+/** A certificate for the key, issued by the CA of the access certificate fixtures and valid now, or when given */
+export async function issueCertificate(
+  publicJwk: JsonWebKey,
+  commonName = 'Example Issuer',
+  validity: { notBefore?: Date; notAfter?: Date } = {}
+) {
   const key = await crypto.subtle.importKey('jwk', CA_PRIVATE_JWK, { name: 'ECDSA', namedCurve: 'P-256' }, false, [
     'sign',
   ])
@@ -43,8 +47,8 @@ export async function issueCertificate(publicJwk: JsonWebKey, commonName = 'Exam
     subjectPublicKey: publicJwk,
     issuerCertificate: CA_CERTIFICATE_PEM,
     serialNumber: '0102',
-    notBefore: new Date(Date.now() - 24 * 3600 * 1000),
-    notAfter: new Date(Date.now() + 365 * 24 * 3600 * 1000),
+    notBefore: validity.notBefore ?? new Date(Date.now() - 24 * 3600 * 1000),
+    notAfter: validity.notAfter ?? new Date(Date.now() + 365 * 24 * 3600 * 1000),
     signatureAlgorithm: 'ES256',
     hasher: digest,
     signer: async (tbs) =>
