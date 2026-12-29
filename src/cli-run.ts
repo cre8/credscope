@@ -59,7 +59,7 @@ Options:
       --uri <uri>                  uri of the reference sub of a status list has to equal
       --index <index>              Look up the status at an index of a status list
       --access-certificate <cert>  Access certificate a registration certificate has to be for
-      --issuer <cert>              Certificate of the CA that issued an access certificate
+      --issuer <cert>              Certificate of the CA that issued a certificate
       --signers <certs>            Certificates a trusted list has to be signed with
       --lotl                       Check the signer of a trusted list against the EU LOTL,
                                    fetched from ${EU_LOTL_URL}

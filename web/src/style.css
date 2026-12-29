@@ -159,15 +159,38 @@ h3 {
 }
 
 .privacy {
-  display: flex;
-  align-items: flex-start;
-  gap: 10px;
   margin: 0 0 12px;
-  padding: 10px 12px;
+  padding: 8px 12px;
   border: 1px solid var(--ok);
   border-radius: var(--radius);
   background: var(--ok-bg);
   font-size: 14px;
+}
+
+.privacy summary {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  cursor: pointer;
+  list-style: none;
+}
+
+.privacy summary::-webkit-details-marker {
+  display: none;
+}
+
+.privacy-more {
+  color: var(--text-muted);
+  text-decoration: underline;
+  white-space: nowrap;
+}
+
+.privacy-more::after {
+  content: " ▸";
+}
+
+.privacy[open] .privacy-more::after {
+  content: " ▾";
 }
 
 .privacy svg {
@@ -180,7 +203,7 @@ h3 {
 }
 
 .privacy p {
-  margin: 0;
+  margin: 8px 0 2px 30px;
 }
 
 .panel {
@@ -403,6 +426,15 @@ kbd {
   padding: 4px 10px;
   border-radius: 999px;
   font-weight: 600;
+}
+
+.verdict.pending {
+  background: var(--surface-sunken);
+}
+
+#result,
+#error {
+  scroll-margin-top: 12px;
 }
 
 .verdict.ok {

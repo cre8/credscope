@@ -11,6 +11,7 @@ import { examples as registrationCertificate } from '../examples/registration-ce
 import { examples as sdJwt } from '../examples/sd-jwt'
 import { examples as statusList } from '../examples/status-list'
 import { examples as trustedList } from '../examples/trusted-list'
+import { examples as x509 } from '../examples/x509'
 import { PAGE_INSPECTORS } from '../inspectors'
 
 const PAGES = {
@@ -18,6 +19,7 @@ const PAGES = {
   lote,
   'registration-certificate': registrationCertificate,
   'access-certificate': accessCertificate,
+  x509,
   'status-list': statusList,
   'sd-jwt': sdJwt,
   mdoc,

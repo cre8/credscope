@@ -482,6 +482,33 @@ function accessCertificateExamples(): Example[] {
   ]
 }
 
+function x509Examples(): Example[] {
+  return [
+    {
+      id: 'with-its-ca',
+      title: 'Certificate with its CA',
+      description: 'The certificate of a relying party, verified with the certificate of the test CA that issued it.',
+      values: { doc: OPENSSL_QCP_L_ACCESS_CERTIFICATE_PEM, issuer: CA_CERTIFICATE_PEM },
+      expect: { issues: [], signatures: ['valid'] },
+    },
+    {
+      id: 'chain',
+      title: 'A chain',
+      description:
+        'The certificate followed by the self-signed certificate of its CA, as in an x5c. Each is verified with the certificates it is given with.',
+      values: { doc: `${OPENSSL_QCP_L_ACCESS_CERTIFICATE_PEM}${CA_CERTIFICATE_PEM}` },
+      expect: { issues: [], signatures: ['valid', 'valid'] },
+    },
+    {
+      id: 'signing-certificate',
+      title: 'Signing certificate of a trusted list',
+      description: 'The self-signed certificate a test trusted list is signed with, as base64.',
+      values: { doc: SIGNER_CERT_BASE64 },
+      expect: { issues: [], signatures: ['valid'] },
+    },
+  ]
+}
+
 /** The examples of each page, and those the start page offers */
 export async function generateExamples(): Promise<{
   pages: Record<DocumentKind, Example[]>
@@ -492,6 +519,7 @@ export async function generateExamples(): Promise<{
     lote: loteExamples(),
     'registration-certificate': await registrationExamples(),
     'access-certificate': accessCertificateExamples(),
+    x509: x509Examples(),
     'status-list': await statusListExamples(),
     'sd-jwt': await sdJwtExamples(),
     mdoc: await mdocExamples(),
@@ -512,6 +540,7 @@ export async function generateExamples(): Promise<{
       pick('status-list', 'revoked-and-suspended'),
       pick('registration-certificate', 'for-another-relying-party'),
       pick('mdoc', 'mdl'),
+      pick('x509', 'chain'),
       pick('attestation-schema', 'pid'),
     ],
   }

@@ -11,6 +11,7 @@ line as `credscope`.
 | List of Trusted Entities | ETSI TS 119 602                                            | JSON or JWS                                                     |
 | Registration certificate | ETSI TS 119 475                                            | JWS                                                             |
 | Access certificate       | ETSI TS 119 411-8                                          | PEM, base64, hex or DER                                         |
+| X.509 certificate        | RFC 5280                                                   | PEM, `x5c`, base64, hex or DER, one certificate or a chain      |
 | Token Status List        | draft-ietf-oauth-status-list-16                            | JWT                                                             |
 | SD-JWT and SD-JWT VC     | RFC 9901, draft-ietf-oauth-sd-jwt-vc                       | compact, with or without Key Binding JWT                        |
 | mdoc                     | ISO/IEC 18013-5                                            | IssuerSigned or DeviceResponse, CBOR as bytes, hex or base64url |
@@ -53,6 +54,7 @@ page of its own, with the inputs its further checks need:
 | `lote/`                     | Signer key or trust anchor                                                      |
 | `registration-certificate/` | Access certificate of the relying party, signer key or trust anchor             |
 | `access-certificate/`       | Certificate of the issuing CA                                                   |
+| `x509/`                     | Certificate of the issuing CA                                                   |
 | `status-list/`              | `uri` of the reference, signer key or trust anchor                              |
 | `sd-jwt/`                   | Issuer key or trust anchor, expected `nonce` and `aud`                          |
 | `mdoc/`                     |                                                                                 |
@@ -83,6 +85,9 @@ Signatures are verified with the Web Crypto API of the browser:
   their `sha256` integrity. A schema of `dc+sd-jwt` that is SD-JWT VC Type Metadata is checked with the documents it
   extends, and has to be for the `vct` of the attestation schema.
 - An access certificate is verified with the certificate of its CA.
+- An X.509 certificate is verified with the certificate of its CA, a self-signed one with its own key, and the
+  certificates of a chain, as PEM or as the `x5c` of a header, with each other. Without the certificate of a CA you
+  trust, a valid signature proves integrity only.
 
 ### Examples
 

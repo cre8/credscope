@@ -1,4 +1,4 @@
-import { formatPath, type Inspection, type SignatureResult } from '#inspector'
+import { formatPath, type Inspection, type SignatureResult, verdict as verdictText } from '#inspector'
 import { DocumentTree, el, issueElement, placeIssues } from './tree'
 
 const byId = <T extends HTMLElement>(id: string) => document.getElementById(id) as T
@@ -25,11 +25,25 @@ export function hideResult(): void {
   byId('error').hidden = true
 }
 
+/** Bring a result or an error into view, as it can be below the input */
+function scrollTo(element: HTMLElement): void {
+  // While the page loads, the browser still sets the scroll position itself, which would undo this
+  if (document.readyState !== 'complete') {
+    window.addEventListener('load', () => requestAnimationFrame(() => element.scrollIntoView({ block: 'start' })), {
+      once: true,
+    })
+    return
+  }
+  const smooth = !window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  element.scrollIntoView({ block: 'start', behavior: smooth ? 'smooth' : 'auto' })
+}
+
 export function showError(...content: (string | Node)[]): void {
   hideResult()
   const error = byId('error')
   error.replaceChildren(...content)
   error.hidden = false
+  scrollTo(error)
 }
 
 const SIGNATURE_CLASSES: Record<SignatureResult['status'], string> = {
@@ -48,12 +62,14 @@ export function renderInspection(inspection: Inspection, options: RenderOptions)
   const warnings = issues.length - errors
   const tree = new DocumentTree(inspection.value, issues)
 
-  const verdict = el('p', `verdict ${errors ? 'bad' : warnings ? 'warn' : 'ok'}`)
-  verdict.textContent = errors
-    ? `${errors} ${errors === 1 ? 'error' : 'errors'}${warnings ? `, ${warnings} ${warnings === 1 ? 'warning' : 'warnings'}` : ''}`
-    : warnings
-      ? `No errors, ${warnings} ${warnings === 1 ? 'warning' : 'warnings'}`
-      : 'No errors or warnings'
+  // The verdict covers the signatures as well, so it waits for them
+  const verdict = el('p', 'verdict pending', 'Verifying…')
+  const showVerdict = (statuses: SignatureResult['status'][]) => {
+    const invalid = statuses.includes('invalid')
+    verdict.className = `verdict ${errors || invalid ? 'bad' : warnings ? 'warn' : 'ok'}`
+    verdict.textContent = verdictText({ issues, signatures: statuses.map((status) => ({ status })) })
+  }
+  const verified: Promise<SignatureResult['status']>[] = []
 
   const facts = el('dl', 'facts')
   const fact = (term: string, ...details: (string | Node)[]) => {
@@ -67,15 +83,25 @@ export function renderInspection(inspection: Inspection, options: RenderOptions)
   for (const [term, detail] of inspection.facts ?? []) fact(term, detail)
   for (const signature of inspection.signatures ?? []) {
     const detail = fact(signature.label, el('span', 'pending', 'Verifying…'))
-    signature.verify(globalThis.crypto).then(
-      ({ status, message }) => {
-        if (current === rendered) detail.replaceChildren(el('span', SIGNATURE_CLASSES[status], message))
-      },
-      (error: unknown) => {
-        const message = error instanceof Error ? error.message : String(error)
-        if (current === rendered) detail.replaceChildren(el('span', SIGNATURE_CLASSES.invalid, `Invalid: ${message}`))
-      }
+    verified.push(
+      signature.verify(globalThis.crypto).then(
+        ({ status, message }) => {
+          if (current === rendered) detail.replaceChildren(el('span', SIGNATURE_CLASSES[status], message))
+          return status
+        },
+        (error: unknown) => {
+          const message = error instanceof Error ? error.message : String(error)
+          if (current === rendered) detail.replaceChildren(el('span', SIGNATURE_CLASSES.invalid, `Invalid: ${message}`))
+          return 'invalid' as const
+        }
+      )
     )
+  }
+  if (verified.length === 0) showVerdict([])
+  else {
+    void Promise.all(verified).then((statuses) => {
+      if (current === rendered) showVerdict(statuses)
+    })
   }
   if (inspection.notes.length > 0) {
     const notes = el('ul', 'notes')
@@ -112,6 +138,7 @@ export function renderInspection(inspection: Inspection, options: RenderOptions)
   )
   byId('tree').replaceChildren(tree.element)
   byId('result').hidden = false
+  scrollTo(byId('result'))
 }
 
 function lookupForm({ label, placeholder, find }: NonNullable<Inspection['lookup']>, initial = ''): HTMLElement {

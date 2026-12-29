@@ -47,7 +47,7 @@ describe('inspect', () => {
   })
 
   it('reports the issues of an access certificate with paths into the parsed certificate', () => {
-    const inspection = inspect(CA_CERTIFICATE_PEM)
+    const inspection = inspect(CA_CERTIFICATE_PEM, {}, 'access-certificate')
     expect(inspection.title).toBe('X.509 certificate, checked as an access certificate')
     expect(inspection.issues).toContainEqual(
       expect.objectContaining({

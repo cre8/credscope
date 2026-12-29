@@ -15,6 +15,7 @@ const INSPECTORS: Record<DocumentFormat, () => Promise<Inspector>> = {
   'registration-certificate': () =>
     import('../formats/registration-certificate').then((module) => module.inspectDocument),
   'access-certificate': () => import('../formats/access-certificate').then((module) => module.inspectDocument),
+  x509: () => import('../formats/x509').then((module) => module.inspectDocument),
   'status-list': () => import('../formats/status-list').then((module) => module.inspectDocument),
   'sd-jwt': () => import('../formats/sd-jwt').then((module) => module.inspectDocument),
   mdoc: () => import('../formats/mdoc').then((module) => module.inspectDocument),

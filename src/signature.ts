@@ -1,5 +1,6 @@
 import { base64, base64url, compareBytes } from '@owf/identity-common'
 import { type Certificate, parseCertificate, type SignatureVerifier, verifyCertificateSignature } from '@owf/x509'
+import { pemBlocks } from './certificate-input'
 import { decodeBinaryText, errorMessage, isRecord } from './input'
 import { InspectionError, type SignatureCheck, type SignatureResult } from './inspection'
 
@@ -100,22 +101,6 @@ function parseCertificateOrThrow(input: string | Uint8Array): Certificate {
 function jwkKey(value: unknown): VerificationKey {
   if (!isRecord(value) || typeof value.kty !== 'string') throw new InspectionError('A JWK needs a kty')
   return { description: `JWK${typeof value.kid === 'string' ? ` ${value.kid}` : ''}`, key: value as JsonWebKey }
-}
-
-/**
- * The PEM blocks of the text. Each part after a BEGIN line is searched for its END line, as a
- * regular expression over the whole text could take long on many BEGIN lines without an END.
- */
-function pemBlocks(text: string): { label: string; body: string }[] {
-  const blocks: { label: string; body: string }[] = []
-  for (const part of text.split('-----BEGIN ').slice(1)) {
-    const labelEnd = part.indexOf('-----')
-    const label = part.slice(0, labelEnd)
-    if (labelEnd < 0 || !/^[A-Z ]+$/.test(label)) continue
-    const end = part.indexOf(`-----END ${label}-----`, labelEnd + 5)
-    if (end >= 0) blocks.push({ label, body: part.slice(labelEnd + 5, end) })
-  }
-  return blocks
 }
 
 /**
